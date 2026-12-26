@@ -51,6 +51,11 @@ test_logger_proc :: proc(logger_data: rawptr, level: runtime.Logger_Level, text:
 		t.error_count += 1
 	}
 
+	when INLINE {
+		fmt.println(format_log_text(level, text, options, location, time.now(), t._log_allocator))
+		return
+	}
+
 	cloned_text, clone_error := strings.clone(text, t._log_allocator)
 	assert(clone_error == nil, "Error while cloning string in test thread logger proc.")
 
@@ -68,6 +73,11 @@ runner_logger_proc :: proc(logger_data: rawptr, level: runtime.Logger_Level, tex
 	log_messages := cast(^[dynamic]Log_Message)logger_data
 
 	now := time.now()
+
+	when INLINE {
+		fmt.println(format_log_text(level, text, options, location, time.now()))
+		return
+	}
 
 	append(log_messages, Log_Message {
 		level = level,
